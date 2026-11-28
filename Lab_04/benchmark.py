@@ -1,3 +1,4 @@
+
 from collections.abc import Callable
 from statistics import median
 from timeit import repeat
@@ -6,9 +7,9 @@ from algorithms import tribonacci, tribonacci_iter
 
 
 def measure(function: Callable[[], int]) -> float:
-    """Measure average execution time in milliseconds."""
-    results = repeat(function, repeat=5, number=1000)
-    return median(results) * 1000 / 1000
+    """Measure median execution time in milliseconds."""
+    results = repeat(function, repeat=5, number=1)
+    return median(results) * 1000
 
 
 def main() -> None:
