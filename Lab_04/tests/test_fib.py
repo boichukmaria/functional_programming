@@ -16,6 +16,7 @@ def test_fib_iter_matches() -> None:
 
 def test_fib_zero() -> None:
     assert fib(0) == 0
+    assert fib_iter(0) == 0
 
 
 def test_fib_negative() -> None:
@@ -32,3 +33,10 @@ def test_fib_cache() -> None:
     fib(10)
 
     assert fib.cache_info().currsize > 0
+
+
+def test_fib_cache_clear() -> None:
+    fib(10)
+    fib.cache_clear()
+
+    assert fib.cache_info().currsize == 0

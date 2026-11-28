@@ -12,7 +12,7 @@ def test_quicksort_single_element() -> None:
 
 
 def test_quicksort_reversed() -> None:
-    assert quicksort([3, 2, 1]) == [1, 2, 3]
+    assert quicksort([5, 4, 3, 2, 1]) == [1, 2, 3, 4, 5]
 
 
 def test_quicksort_duplicates() -> None:
@@ -20,16 +20,15 @@ def test_quicksort_duplicates() -> None:
 
 
 def test_quicksort_random() -> None:
-    random.seed(42)
-    numbers = [random.randint(-1000, 1000) for _ in range(1000)]
+    values = [random.randint(-1000, 1000) for _ in range(1000)]
 
-    assert quicksort(numbers) == sorted(numbers)
+    assert quicksort(values) == sorted(values)
 
 
 def test_quicksort_does_not_change_input() -> None:
-    numbers = [5, 3, 1, 4, 2]
-    original = numbers[:]
+    values = [5, 3, 1, 4, 2]
+    original = values.copy()
 
-    quicksort(numbers)
+    quicksort(values)
 
-    assert numbers == original
+    assert values == original

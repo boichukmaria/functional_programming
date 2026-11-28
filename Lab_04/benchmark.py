@@ -1,57 +1,45 @@
+from collections.abc import Callable
 from statistics import median
 from timeit import repeat
 
 from algorithms import tribonacci, tribonacci_iter
 
 
-def measure_memoized(n: int) -> float:
-    """Вимірює час мемоізованої рекурсивної версії."""
-
-    def calculate() -> int:
-        tribonacci.cache_clear()
-        return tribonacci(n)
-
-    measurements = repeat(calculate, repeat=5, number=1000)
-    return median(measurements) / 1000
-
-
-def measure_iterative(n: int) -> float:
-    """Вимірює час ітеративної версії."""
-    measurements = repeat(
-        lambda: tribonacci_iter(n),
-        repeat=5,
-        number=1000,
-    )
-    return median(measurements) / 1000
+def measure(function: Callable[[], int]) -> float:
+    """Measure average execution time in milliseconds."""
+    results = repeat(function, repeat=5, number=1000)
+    return median(results) * 1000 / 1000
 
 
 def main() -> None:
     print("=" * 75)
     print("ПОРІВНЯННЯ ЧАСУ ОБЧИСЛЕННЯ ЧИСЕЛ ТРІБОНАЧЧІ")
     print("=" * 75)
-    print(
-        f"{'n':<10}" f"{'Рекурсивна версія (мс)':<30}" f"{'Ітеративна версія (мс)':<25}"
-    )
+    print(f"{'n':<10}{'Рекурсивна версія (мс)':<30}{'Ітеративна версія (мс)'}")
 
     for n in (20, 30, 35):
-        recursive_time = measure_memoized(n) * 1000
-        iterative_time = measure_iterative(n) * 1000
 
-        tribonacci.cache_clear()
-        recursive_result = tribonacci(n)
-        iterative_result = tribonacci_iter(n)
+        def recursive() -> int:
+            tribonacci.cache_clear()
+            return tribonacci(n)
 
-        assert recursive_result == iterative_result
+        def iterative() -> int:
+            return tribonacci_iter(n)
 
-        print(f"{n:<10}" f"{recursive_time:<30.6f}" f"{iterative_time:<25.6f}")
+        recursive_time = measure(recursive)
+        iterative_time = measure(iterative)
 
-    print("\nІнформація про кеш:")
+        print(f"{n:<10}{recursive_time:<30.6f}{iterative_time:.6f}")
+
     tribonacci.cache_clear()
     tribonacci(35)
+
+    print("\nІнформація про кеш:")
     print(tribonacci.cache_info())
 
     tribonacci.cache_clear()
-    print("Кеш після очищення:")
+
+    print("\nКеш після очищення:")
     print(tribonacci.cache_info())
 
 

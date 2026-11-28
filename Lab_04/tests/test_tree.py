@@ -47,3 +47,4 @@ def test_single_node() -> None:
     assert list(inorder(tree)) == [10]
     assert list(postorder(tree)) == [10]
     assert bfs_level_order(tree) == [10]
+    assert dfs_preorder_iter(tree) == [10]
