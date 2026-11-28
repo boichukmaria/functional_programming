@@ -18,6 +18,13 @@ def test_tribonacci_zero() -> None:
     assert tribonacci(0) == 0
 
 
+def test_tribonacci_base_cases() -> None:
+    assert tribonacci(1) == 1
+    assert tribonacci(2) == 1
+    assert tribonacci_iter(1) == 1
+    assert tribonacci_iter(2) == 1
+
+
 def test_tribonacci_negative() -> None:
     with pytest.raises(ValueError):
         tribonacci(-1)
@@ -35,6 +42,7 @@ def test_tribonacci_cache() -> None:
 
 
 def test_tribonacci_cache_clear() -> None:
+    tribonacci.cache_clear()
     tribonacci(10)
     tribonacci.cache_clear()
 

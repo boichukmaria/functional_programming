@@ -1,15 +1,19 @@
 from statistics import median
 from timeit import repeat
+
 from algorithms import tribonacci, tribonacci_iter
+
 
 def measure_memoized(n: int) -> float:
     """Вимірює час мемоізованої рекурсивної версії."""
+
     def calculate() -> int:
         tribonacci.cache_clear()
         return tribonacci(n)
 
     measurements = repeat(calculate, repeat=5, number=1000)
     return median(measurements) / 1000
+
 
 def measure_iterative(n: int) -> float:
     """Вимірює час ітеративної версії."""
@@ -20,14 +24,13 @@ def measure_iterative(n: int) -> float:
     )
     return median(measurements) / 1000
 
+
 def main() -> None:
     print("=" * 75)
     print("ПОРІВНЯННЯ ЧАСУ ОБЧИСЛЕННЯ ЧИСЕЛ ТРІБОНАЧЧІ")
     print("=" * 75)
     print(
-        f"{'n':<10}"
-        f"{'Рекурсивна версія (мс)':<30}"
-        f"{'Ітеративна версія (мс)':<25}"
+        f"{'n':<10}" f"{'Рекурсивна версія (мс)':<30}" f"{'Ітеративна версія (мс)':<25}"
     )
 
     for n in (20, 30, 35):
@@ -40,11 +43,7 @@ def main() -> None:
 
         assert recursive_result == iterative_result
 
-        print(
-            f"{n:<10}"
-            f"{recursive_time:<30.6f}"
-            f"{iterative_time:<25.6f}"
-        )
+        print(f"{n:<10}" f"{recursive_time:<30.6f}" f"{iterative_time:<25.6f}")
 
     print("\nІнформація про кеш:")
     tribonacci.cache_clear()
@@ -54,6 +53,7 @@ def main() -> None:
     tribonacci.cache_clear()
     print("Кеш після очищення:")
     print(tribonacci.cache_info())
+
 
 if __name__ == "__main__":
     main()
