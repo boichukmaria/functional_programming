@@ -70,3 +70,46 @@ CPython не підтримує оптимізацію хвостової рек
 
 ```powershell
 python -m venv .venv
+```
+
+Активація віртуального середовища:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Встановлення залежностей:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Запуск тестів:
+
+```powershell
+python -m pytest -v
+```
+
+Перевірка форматування:
+
+```powershell
+python -m black --check .
+```
+
+Перевірка стилю коду:
+
+```powershell
+python -m ruff check .
+```
+
+Перевірка типів:
+
+```powershell
+python -m mypy .
+```
+
+Запуск порівняння часу виконання:
+
+```powershell
+python benchmark.py
+```

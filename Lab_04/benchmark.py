@@ -1,4 +1,3 @@
-
 from collections.abc import Callable
 from statistics import median
 from timeit import repeat
