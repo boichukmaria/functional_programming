@@ -1,5 +1,7 @@
 """Оболонка програми: демонстраційні дані та виведення результату."""
 
+from typing import Iterable
+
 from core import Order, ProcessResult, process_orders_pure
 
 
@@ -11,7 +13,7 @@ def render_report(result: ProcessResult) -> None:
     print("Загальний дохід:", result["revenue"])
 
 
-def run(orders: list[Order]) -> None:
+def run(orders: Iterable[Order]) -> None:
     """Запускає чисте ядро та передає результат функції звіту."""
     result = process_orders_pure(
         orders,

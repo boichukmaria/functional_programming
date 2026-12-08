@@ -1,6 +1,6 @@
 """Чисте ядро обробки замовлень інтернет-магазину (варіант 1)."""
 
-from typing import Callable, TypedDict
+from typing import Callable, Iterable, TypeVar, TypedDict
 
 
 class Item(TypedDict):
@@ -28,6 +28,10 @@ DiscountFn = Callable[[float], float]
 TaxFn = Callable[[float], float]
 FilterFn = Callable[[float], bool]
 
+A = TypeVar("A")
+B = TypeVar("B")
+C = TypeVar("C")
+
 
 def order_subtotal(order: Order) -> float:
     """Обчислює суму товарів у замовленні до знижки та податку."""
@@ -49,16 +53,22 @@ def calculate_order_total(
 
 
 def process_orders_pure(
-    orders: list[Order],
+    orders: Iterable[Order],
     *,
     min_total: float,
     discount: float,
     tax_rate: float,
 ) -> ProcessResult:
     """Обробляє оплачені замовлення без I/O та зміни вхідних даних."""
-    accept: FilterFn = lambda subtotal: subtotal >= min_total
-    apply_discount: DiscountFn = lambda subtotal: subtotal * (1 - discount)
-    apply_tax: TaxFn = lambda subtotal: subtotal * (1 + tax_rate)
+
+    def accept(subtotal: float) -> bool:
+        return subtotal >= min_total
+
+    def apply_discount(subtotal: float) -> float:
+        return subtotal * (1 - discount)
+
+    def apply_tax(subtotal: float) -> float:
+        return subtotal * (1 + tax_rate)
 
     processor = make_processor(
         accept=accept,
@@ -73,10 +83,10 @@ def make_processor(
     accept: FilterFn,
     apply_discount: DiscountFn,
     apply_tax: TaxFn,
-) -> Callable[[list[Order]], ProcessResult]:
+) -> Callable[[Iterable[Order]], ProcessResult]:
     """Створює обробник замовлень із заданими функціональними політиками."""
 
-    def process(orders: list[Order]) -> ProcessResult:
+    def process(orders: Iterable[Order]) -> ProcessResult:
         qualified: list[ProcessedOrder] = []
 
         for order in orders:
@@ -84,12 +94,3 @@ def make_processor(
                 continue
 
             subtotal = order_subtotal(order)
-            if not accept(subtotal):
-                continue
-
-            total = calculate_order_total(
-                subtotal,
-                apply_discount,
-                apply_tax,
-            )
-            qualified.append(with_total(order, total))

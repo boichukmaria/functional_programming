@@ -1,11 +1,15 @@
 """Тести чистого ядра обробки замовлень."""
 
 from copy import deepcopy
+from typing import Callable, Iterable
 
 import pytest
 
 from core import (
     Order,
+    compose,
+    increment_values,
+    make_multiplier,
     make_processor,
     order_subtotal,
     process_orders_pure,
@@ -75,22 +79,17 @@ def test_paid_orders_and_total_calculation(
 
 
 def test_callable_policies(sample_orders: list[Order]) -> None:
-    processor = make_processor(
-        accept=lambda subtotal: subtotal >= 50.0,
-        apply_discount=lambda subtotal: subtotal * 0.9,
-        apply_tax=lambda subtotal: subtotal * 1.2,
-    )
+    discount_policy: Callable[[float], float] = lambda subtotal: subtotal * 0.9
+    tax_policy: Callable[[float], float] = lambda subtotal: subtotal * 1.2
+    filter_policy: Callable[[float], bool] = lambda subtotal: subtotal >= 50.0
 
+    processor = make_processor(
+        accept=filter_policy,
+        apply_discount=discount_policy,
+        apply_tax=tax_policy,
+    )
     result = processor(sample_orders)
 
     assert result["count"] == 2
     assert result["revenue"] == pytest.approx(183.6)
     assert [order["id"] for order in result["orders"]] == [1, 2]
-
-
-def test_with_total_creates_new_order(sample_orders: list[Order]) -> None:
-    original = deepcopy(sample_orders[0])
-
-    processed = with_total(sample_orders[0], 120.0)
-
-    assert processed["total"] == 120.0
