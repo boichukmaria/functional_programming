@@ -1,9 +1,4 @@
-from collections.abc import Callable, Iterable
-from typing import TypedDict, TypeVar
-
-A = TypeVar("A")
-B = TypeVar("B")
-C = TypeVar("C")
+from typing import Callable, Dict, Iterable, List, TypedDict, TypeVar
 
 
 class Item(TypedDict):
@@ -13,52 +8,28 @@ class Item(TypedDict):
 
 class Order(TypedDict, total=False):
     id: int
-    items: list[Item]
+    items: List[Item]
     paid: bool
     total: float
 
 
-class ProcessedOrder(TypedDict):
-    id: int
-    items: list[Item]
-    paid: bool
-    total: float
-
-
-class ProcessingResult(TypedDict):
-    count: int
-    revenue: float
-    orders: list[ProcessedOrder]
-
-
-FilterFn = Callable[[float], bool]
+SubtotalFn = Callable[[float], float]
 DiscountFn = Callable[[float], float]
 TaxFn = Callable[[float], float]
+FilterFn = Callable[[float], bool]
 NowFn = Callable[[], float]
+
+A = TypeVar("A")
+B = TypeVar("B")
+C = TypeVar("C")
 
 
 def order_subtotal(order: Order) -> float:
-    return sum(item["price"] * item["qty"] for item in order["items"])
+    return sum(it["price"] * it["qty"] for it in order["items"])
 
 
-def with_total(order: Order, total: float) -> ProcessedOrder:
-    return {
-        "id": order["id"],
-        "items": [
-            {"price": item["price"], "qty": item["qty"]} for item in order["items"]
-        ],
-        "paid": order["paid"],
-        "total": total,
-    }
-
-
-def filter_paid_orders(orders: Iterable[Order]) -> list[Order]:
-    return [order for order in orders if order["paid"]]
-
-
-def calc_discounted_total(subtotal: float, discount: float, tax_rate: float) -> float:
-    discounted = subtotal * (1.0 - discount)
-    return discounted * (1.0 + tax_rate)
+def with_total(order: Order, total: float) -> Order:
+    return {**order, "total": total}
 
 
 def process_orders_pure(
@@ -67,18 +38,19 @@ def process_orders_pure(
     min_total: float,
     discount: float,
     tax_rate: float,
-) -> ProcessingResult:
-    qualified: list[ProcessedOrder] = []
+) -> Dict[str, object]:
+    paid = (o for o in orders if o["paid"])
+    qualified = []
     revenue = 0.0
-
-    for order in filter_paid_orders(orders):
-        subtotal = order_subtotal(order)
+    for o in paid:
+        subtotal = order_subtotal(o)
         if subtotal < min_total:
             continue
-        total = calc_discounted_total(subtotal, discount, tax_rate)
-        qualified.append(with_total(order, total))
+        total = subtotal * (1 - discount)
+        total = total * (1 + tax_rate)
+        new_o = with_total(o, total)
+        qualified.append(new_o)
         revenue += total
-
     return {"count": len(qualified), "revenue": revenue, "orders": qualified}
 
 
@@ -87,19 +59,19 @@ def make_processor(
     accept: FilterFn,
     apply_discount: DiscountFn,
     apply_tax: TaxFn,
-) -> Callable[[Iterable[Order]], ProcessingResult]:
-    def process(orders: Iterable[Order]) -> ProcessingResult:
-        qualified: list[ProcessedOrder] = []
+) -> Callable[[list[Order]], dict[str, object]]:
+    def process(orders: list[Order]) -> dict[str, object]:
+        qualified = []
         revenue = 0.0
-
-        for order in filter_paid_orders(orders):
-            subtotal = order_subtotal(order)
+        for o in orders:
+            if not o["paid"]:
+                continue
+            subtotal = order_subtotal(o)
             if not accept(subtotal):
                 continue
             total = apply_tax(apply_discount(subtotal))
-            qualified.append(with_total(order, total))
+            qualified.append(with_total(o, total))
             revenue += total
-
         return {"count": len(qualified), "revenue": revenue, "orders": qualified}
 
     return process
@@ -117,5 +89,5 @@ def make_multiplier(k: int) -> Callable[[int], int]:
     return lambda x: k * x
 
 
-def get_order_ids(orders: Iterable[Order]) -> list[int]:
-    return [order["id"] for order in orders]
+def new_list_without_mutation(values: Iterable[int]) -> list[int]:
+    return [x for x in values if x > 0]

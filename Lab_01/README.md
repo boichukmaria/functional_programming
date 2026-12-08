@@ -1,22 +1,24 @@
 # Лабораторна робота №1. Основи функціонального програмування у Python
 
-## Варіант №1: Обробка замовлень інтернет-магазину
+## Варіант 1. Обробка замовлень інтернет-магазину
 
-### Опис роботи
-Реалізовано чисте функціональне ядро (`core.py`) без глобального стану, мутацій вхідних даних та I/O, параметризоване через `Callable`, а також оболонку вводу/виводу (`app.py`).
+### Що зроблено
+- Реалізовано чисті функції та обробник замовлень у `core.py` без мутації вхідних даних, I/O та глобального стану.
+- Додано параметризацію через `typing.Callable` та фабрику `make_processor`.
+- Винесено вивід результатів в оболонку `app.py` (`render_report`, `run`).
+- Додано додаткові вправи (`compose`, `make_multiplier`, `new_list_without_mutation`) та `stamp_total`.
+- Написано тести у `tests/test_core.py`.
 
 ### Структура проєкту
-- `core.py` — чисті функції, фабрика `make_processor`, `stamp_total`, `compose`, `make_multiplier`, `get_order_ids`.
-- `app.py` — оболонка I/O (`render_report`, `run`, `run_configured`).
-- `tests/test_core.py` — модульні тести (`pytest`).
-- `conftest.py` — додавання кореневої директорії до `sys.path` для запуску `pytest`.
-- `requirements.txt` — залежності (`pytest`, `mypy`, `black`, `ruff`).
+- `README.md`
+- `core.py`
+- `app.py`
+- `tests/test_core.py`
+- `requirements.txt`
 
-### Запуск
+### Як запускати
 ```bash
-pip install -r requirements.txt
 pytest
-mypy core.py app.py tests/test_core.py conftest.py
-ruff check .
+mypy core.py app.py tests/test_core.py
 black --check .
-python app.py
+ruff check .
