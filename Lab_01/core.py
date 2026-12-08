@@ -1,4 +1,6 @@
-from typing import Callable, Dict, Iterable, List, TypedDict, TypeVar
+"""Чисте ядро обробки замовлень інтернет-магазину (варіант 1)."""
+
+from typing import Callable, TypedDict
 
 
 class Item(TypedDict):
@@ -6,52 +8,64 @@ class Item(TypedDict):
     qty: int
 
 
-class Order(TypedDict, total=False):
+class Order(TypedDict):
     id: int
-    items: List[Item]
+    items: list[Item]
     paid: bool
+
+
+class ProcessedOrder(Order):
     total: float
 
 
-SubtotalFn = Callable[[float], float]
+class ProcessResult(TypedDict):
+    count: int
+    revenue: float
+    orders: list[ProcessedOrder]
+
+
 DiscountFn = Callable[[float], float]
 TaxFn = Callable[[float], float]
 FilterFn = Callable[[float], bool]
-NowFn = Callable[[], float]
-
-A = TypeVar("A")
-B = TypeVar("B")
-C = TypeVar("C")
 
 
 def order_subtotal(order: Order) -> float:
-    return sum(it["price"] * it["qty"] for it in order["items"])
+    """Обчислює суму товарів у замовленні до знижки та податку."""
+    return sum(item["price"] * item["qty"] for item in order["items"])
 
 
-def with_total(order: Order, total: float) -> Order:
+def with_total(order: Order, total: float) -> ProcessedOrder:
+    """Повертає новий запис замовлення з підсумковою сумою."""
     return {**order, "total": total}
 
 
+def calculate_order_total(
+    subtotal: float,
+    apply_discount: DiscountFn,
+    apply_tax: TaxFn,
+) -> float:
+    """Послідовно застосовує передані політики знижки та податку."""
+    return apply_tax(apply_discount(subtotal))
+
+
 def process_orders_pure(
-    orders: Iterable[Order],
+    orders: list[Order],
     *,
     min_total: float,
     discount: float,
     tax_rate: float,
-) -> Dict[str, object]:
-    paid = (o for o in orders if o["paid"])
-    qualified = []
-    revenue = 0.0
-    for o in paid:
-        subtotal = order_subtotal(o)
-        if subtotal < min_total:
-            continue
-        total = subtotal * (1 - discount)
-        total = total * (1 + tax_rate)
-        new_o = with_total(o, total)
-        qualified.append(new_o)
-        revenue += total
-    return {"count": len(qualified), "revenue": revenue, "orders": qualified}
+) -> ProcessResult:
+    """Обробляє оплачені замовлення без I/O та зміни вхідних даних."""
+    accept: FilterFn = lambda subtotal: subtotal >= min_total
+    apply_discount: DiscountFn = lambda subtotal: subtotal * (1 - discount)
+    apply_tax: TaxFn = lambda subtotal: subtotal * (1 + tax_rate)
+
+    processor = make_processor(
+        accept=accept,
+        apply_discount=apply_discount,
+        apply_tax=apply_tax,
+    )
+    return processor(orders)
 
 
 def make_processor(
@@ -59,35 +73,32 @@ def make_processor(
     accept: FilterFn,
     apply_discount: DiscountFn,
     apply_tax: TaxFn,
-) -> Callable[[list[Order]], dict[str, object]]:
-    def process(orders: list[Order]) -> dict[str, object]:
-        qualified = []
-        revenue = 0.0
-        for o in orders:
-            if not o["paid"]:
+) -> Callable[[list[Order]], ProcessResult]:
+    """Створює обробник замовлень із заданими функціональними політиками."""
+
+    def process(orders: list[Order]) -> ProcessResult:
+        qualified: list[ProcessedOrder] = []
+
+        for order in orders:
+            if not order["paid"]:
                 continue
-            subtotal = order_subtotal(o)
+
+            subtotal = order_subtotal(order)
             if not accept(subtotal):
                 continue
-            total = apply_tax(apply_discount(subtotal))
-            qualified.append(with_total(o, total))
-            revenue += total
-        return {"count": len(qualified), "revenue": revenue, "orders": qualified}
+
+            total = calculate_order_total(
+                subtotal,
+                apply_discount,
+                apply_tax,
+            )
+            qualified.append(with_total(order, total))
+
+        revenue = sum(order["total"] for order in qualified)
+        return {
+            "count": len(qualified),
+            "revenue": revenue,
+            "orders": qualified,
+        }
 
     return process
-
-
-def stamp_total(total: float, now: NowFn) -> tuple[float, float]:
-    return total, now()
-
-
-def compose(f: Callable[[B], C], g: Callable[[A], B]) -> Callable[[A], C]:
-    return lambda x: f(g(x))
-
-
-def make_multiplier(k: int) -> Callable[[int], int]:
-    return lambda x: k * x
-
-
-def new_list_without_mutation(values: Iterable[int]) -> list[int]:
-    return [x for x in values if x > 0]
