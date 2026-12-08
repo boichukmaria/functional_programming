@@ -3,22 +3,20 @@
 ## Варіант №1: Обробка замовлень інтернет-магазину
 
 ### Опис роботи
-Імперативний код обробки замовлень переписано у функціональному стилі з розділенням на:
-- **чисте ядро (`core.py`)** — детерміновані функції без глобального стану, мутацій вхідних структур та I/O, параметризовані через `typing.Callable`;
-- **оболонку побічних ефектів (`app.py`)** — запуск обробки та вивід звіту (`render_report`, `run`, `run_configured`).
+Реалізовано чисте функціональне ядро (`core.py`) без глобального стану, мутацій вхідних даних та I/O, параметризоване через `Callable`, а також оболонку вводу/виводу (`app.py`).
 
 ### Структура проєкту
-- `core.py` — чисті функції предметної області, фабрика `make_processor` та допоміжні функції (`compose`, `make_multiplier`, `stamp_total`, `get_order_ids`).
-- `app.py` — оболонка вводу/виводу (`print`) та сценарії запуску.
-- `tests/test_core.py` — модульні тести (`pytest`) на референтну прозорість, відсутність мутацій та роботу `Callable`-політик.
-- `requirements.txt` — залежності для тестування, перевірки типів і форматування.
+- `core.py` — чисті функції, фабрика `make_processor`, `stamp_total`, `compose`, `make_multiplier`, `get_order_ids`.
+- `app.py` — оболонка I/O (`render_report`, `run`, `run_configured`).
+- `tests/test_core.py` — модульні тести (`pytest`).
+- `conftest.py` — додавання кореневої директорії до `sys.path` для запуску `pytest`.
+- `requirements.txt` — залежності (`pytest`, `mypy`, `black`, `ruff`).
 
-### Запуск та перевірка
-
+### Запуск
 ```bash
 pip install -r requirements.txt
 pytest
-mypy core.py app.py tests/test_core.py
+mypy core.py app.py tests/test_core.py conftest.py
 ruff check .
 black --check .
 python app.py
