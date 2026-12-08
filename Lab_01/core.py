@@ -93,12 +93,3 @@ def make_processor(
                 apply_tax,
             )
             qualified.append(with_total(order, total))
-
-        revenue = sum(order["total"] for order in qualified)
-        return {
-            "count": len(qualified),
-            "revenue": revenue,
-            "orders": qualified,
-        }
-
-    return process
