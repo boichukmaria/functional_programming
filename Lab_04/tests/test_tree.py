@@ -24,12 +24,11 @@ def test_recursive_traversals() -> None:
     assert list(postorder(tree)) == [1, 3, 2, 7, 6, 4]
 
 
-def test_bfs_traversal() -> None:
-    assert bfs_level_order(sample_tree()) == [4, 2, 6, 1, 3, 7]
+def test_iterative_traversals() -> None:
+    tree = sample_tree()
 
-
-def test_iterative_dfs() -> None:
-    assert dfs_preorder_iter(sample_tree()) == [4, 2, 1, 3, 6, 7]
+    assert bfs_level_order(tree) == [4, 2, 6, 1, 3, 7]
+    assert dfs_preorder_iter(tree) == [4, 2, 1, 3, 6, 7]
 
 
 def test_empty_tree() -> None:
@@ -40,7 +39,7 @@ def test_empty_tree() -> None:
     assert dfs_preorder_iter(None) == []
 
 
-def test_single_node() -> None:
+def test_single_node_tree() -> None:
     tree = Node(10)
 
     assert list(preorder(tree)) == [10]

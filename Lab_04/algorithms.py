@@ -1,14 +1,14 @@
 from __future__ import annotations
 
 from collections import deque
-from collections.abc import Generator
+from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import lru_cache
 from random import choice
 
 
 def quicksort(xs: list[int]) -> list[int]:
-    """Sort a list using recursive quicksort."""
+    """Повертає відсортовану копію списку за допомогою рекурсії."""
     if len(xs) <= 1:
         return xs[:]
 
@@ -23,15 +23,15 @@ def quicksort(xs: list[int]) -> list[int]:
 
 @dataclass(slots=True)
 class Node:
-    """A node of a binary tree."""
+    """Вузол бінарного дерева."""
 
     key: int
     left: Node | None = None
     right: Node | None = None
 
 
-def preorder(tree: Node | None) -> Generator[int, None, None]:
-    """Traverse a binary tree in preorder."""
+def preorder(tree: Node | None) -> Iterator[int]:
+    """Рекурсивний обхід: корінь, ліве піддерево, праве піддерево."""
     if tree is None:
         return
 
@@ -40,8 +40,8 @@ def preorder(tree: Node | None) -> Generator[int, None, None]:
     yield from preorder(tree.right)
 
 
-def inorder(tree: Node | None) -> Generator[int, None, None]:
-    """Traverse a binary tree in inorder."""
+def inorder(tree: Node | None) -> Iterator[int]:
+    """Рекурсивний обхід: ліве піддерево, корінь, праве піддерево."""
     if tree is None:
         return
 
@@ -50,8 +50,8 @@ def inorder(tree: Node | None) -> Generator[int, None, None]:
     yield from inorder(tree.right)
 
 
-def postorder(tree: Node | None) -> Generator[int, None, None]:
-    """Traverse a binary tree in postorder."""
+def postorder(tree: Node | None) -> Iterator[int]:
+    """Рекурсивний обхід: ліве піддерево, праве піддерево, корінь."""
     if tree is None:
         return
 
@@ -61,11 +61,11 @@ def postorder(tree: Node | None) -> Generator[int, None, None]:
 
 
 def bfs_level_order(tree: Node | None) -> list[int]:
-    """Traverse a binary tree using breadth-first search."""
+    """Ітеративний обхід дерева в ширину."""
     if tree is None:
         return []
 
-    queue = deque([tree])
+    queue: deque[Node] = deque([tree])
     result: list[int] = []
 
     while queue:
@@ -82,7 +82,7 @@ def bfs_level_order(tree: Node | None) -> list[int]:
 
 
 def dfs_preorder_iter(tree: Node | None) -> list[int]:
-    """Traverse a binary tree using iterative depth-first search."""
+    """Ітеративний обхід дерева в глибину."""
     if tree is None:
         return []
 
@@ -104,9 +104,9 @@ def dfs_preorder_iter(tree: Node | None) -> list[int]:
 
 @lru_cache(maxsize=None)
 def fib(n: int) -> int:
-    """Calculate a Fibonacci number recursively with memoization."""
+    """Рекурсивне обчислення числа Фібоначчі з мемоізацією."""
     if n < 0:
-        raise ValueError("n must be non-negative")
+        raise ValueError("n не може бути від'ємним")
 
     if n < 2:
         return n
@@ -115,9 +115,9 @@ def fib(n: int) -> int:
 
 
 def fib_iter(n: int) -> int:
-    """Calculate a Fibonacci number iteratively."""
+    """Ітеративне обчислення числа Фібоначчі."""
     if n < 0:
-        raise ValueError("n must be non-negative")
+        raise ValueError("n не може бути від'ємним")
 
     a, b = 0, 1
 
@@ -127,33 +127,51 @@ def fib_iter(n: int) -> int:
     return a
 
 
-@lru_cache(maxsize=None)
-def tribonacci(n: int) -> int:
-    """Calculate a Tribonacci number recursively with memoization."""
+def tribonacci_recursive(n: int) -> int:
+    """Наївне рекурсивне обчислення числа Трібоначчі без кешу."""
     if n < 0:
-        raise ValueError("n must be non-negative")
+        raise ValueError("n не може бути від'ємним")
 
-    if n == 0:
+    if n == 0 or n == 1:
         return 0
 
-    if n == 1 or n == 2:
+    if n == 2:
         return 1
 
-    return tribonacci(n - 1) + tribonacci(n - 2) + tribonacci(n - 3)
+    return (
+        tribonacci_recursive(n - 1)
+        + tribonacci_recursive(n - 2)
+        + tribonacci_recursive(n - 3)
+    )
+
+
+@lru_cache(maxsize=None)
+def tribonacci_memo(n: int) -> int:
+    """Рекурсивне обчислення числа Трібоначчі з мемоізацією."""
+    if n < 0:
+        raise ValueError("n не може бути від'ємним")
+
+    if n == 0 or n == 1:
+        return 0
+
+    if n == 2:
+        return 1
+
+    return tribonacci_memo(n - 1) + tribonacci_memo(n - 2) + tribonacci_memo(n - 3)
 
 
 def tribonacci_iter(n: int) -> int:
-    """Calculate a Tribonacci number iteratively."""
+    """Ітеративне обчислення числа Трібоначчі."""
     if n < 0:
-        raise ValueError("n must be non-negative")
+        raise ValueError("n не може бути від'ємним")
 
-    if n == 0:
+    if n == 0 or n == 1:
         return 0
 
-    if n == 1 or n == 2:
+    if n == 2:
         return 1
 
-    a, b, c = 0, 1, 1
+    a, b, c = 0, 0, 1
 
     for _ in range(3, n + 1):
         a, b, c = b, c, a + b + c

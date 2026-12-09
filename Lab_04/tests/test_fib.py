@@ -9,7 +9,7 @@ def test_fib_small() -> None:
     assert [fib(n) for n in range(10)] == expected
 
 
-def test_fib_iter_matches() -> None:
+def test_fib_iter_matches_recursive() -> None:
     for n in range(50):
         assert fib(n) == fib_iter(n)
 
@@ -27,16 +27,12 @@ def test_fib_negative() -> None:
         fib_iter(-1)
 
 
-def test_fib_cache() -> None:
+def test_fib_cache_clear() -> None:
     fib.cache_clear()
 
-    fib(10)
-
+    assert fib(10) == 55
     assert fib.cache_info().currsize > 0
 
-
-def test_fib_cache_clear() -> None:
-    fib(10)
     fib.cache_clear()
 
     assert fib.cache_info().currsize == 0

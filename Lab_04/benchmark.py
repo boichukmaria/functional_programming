@@ -1,46 +1,52 @@
 from collections.abc import Callable
-from statistics import median
-from timeit import repeat
+from time import perf_counter
 
-from algorithms import tribonacci, tribonacci_iter
+from algorithms import (
+    tribonacci_iter,
+    tribonacci_memo,
+    tribonacci_recursive,
+)
 
 
-def measure(function: Callable[[], int]) -> float:
-    """Measure median execution time in milliseconds."""
-    results = repeat(function, repeat=5, number=1)
-    return median(results) * 1000
+def measure(
+    function: Callable[[int], int],
+    n: int,
+) -> tuple[int, float]:
+    start = perf_counter()
+    result = function(n)
+    elapsed = perf_counter() - start
+
+    return result, elapsed
 
 
 def main() -> None:
-    print("=" * 75)
-    print("ПОРІВНЯННЯ ЧАСУ ОБЧИСЛЕННЯ ЧИСЕЛ ТРІБОНАЧЧІ")
-    print("=" * 75)
-    print(f"{'n':<10}{'Рекурсивна версія (мс)':<30}{'Ітеративна версія (мс)'}")
+    print("Порівняння алгоритмів обчислення чисел Трібоначчі")
+    print("=" * 65)
 
     for n in (20, 30, 35):
+        tribonacci_memo.cache_clear()
 
-        def recursive() -> int:
-            tribonacci.cache_clear()
-            return tribonacci(n)
+        memo_result, memo_time = measure(tribonacci_memo, n)
+        iter_result, iter_time = measure(tribonacci_iter, n)
 
-        def iterative() -> int:
-            return tribonacci_iter(n)
+        print(f"\nn = {n}")
+        print(f"Результат: {memo_result}")
+        print(f"Рекурсія з мемоізацією: {memo_time:.8f} секунд")
+        print(f"Ітеративна версія:       {iter_time:.8f} секунд")
+        print(f"Результати збігаються: {memo_result == iter_result}")
 
-        recursive_time = measure(recursive)
-        iterative_time = measure(iterative)
+    print("\nНаївна рекурсія без мемоізації для n = 20:")
+    recursive_result, recursive_time = measure(tribonacci_recursive, 20)
 
-        print(f"{n:<10}{recursive_time:<30.6f}{iterative_time:.6f}")
-
-    tribonacci.cache_clear()
-    tribonacci(35)
+    print(f"Результат: {recursive_result}")
+    print(f"Час виконання: {recursive_time:.8f} секунд")
 
     print("\nІнформація про кеш:")
-    print(tribonacci.cache_info())
+    print(tribonacci_memo.cache_info())
 
-    tribonacci.cache_clear()
-
-    print("\nКеш після очищення:")
-    print(tribonacci.cache_info())
+    tribonacci_memo.cache_clear()
+    print("\nІнформація після очищення кешу:")
+    print(tribonacci_memo.cache_info())
 
 
 if __name__ == "__main__":
