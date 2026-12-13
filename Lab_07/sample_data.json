@@ -1,0 +1,33 @@
+
+[
+    {
+        "name": " ALICE ",
+        "age": "19",
+        "group": " кн-11 ",
+        "score": "8.5"
+    },
+    {
+        "name": "bob",
+        "age": "17",
+        "group": "кн-12",
+        "score": "9.1"
+    },
+    {
+        "name": "Carol",
+        "age": "21",
+        "group": "кн-11",
+        "score": "9.3"
+    },
+    {
+        "name": " denis ",
+        "age": "20",
+        "group": " кн-13 ",
+        "score": "9.3"
+    },
+    {
+        "name": "Eva",
+        "age": "18",
+        "group": "кн-12",
+        "score": "7.5"
+    }
+]
